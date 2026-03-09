@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+	"os"
+	"sort"
 )
 
 func calcularEstatisticas(nums []int) (int, int, float64) {
@@ -46,6 +48,9 @@ func main() {
 		fmt.Println("4) Estatísticas")
 		fmt.Println("5) Divisão segura")
 		fmt.Println("6) Limpar lista")
+		fmt.Println("7) Exibir apenas pares")
+		fmt.Println("8) Ordenar lista")
+		fmt.Println("9) Exportar para TXT")
 		fmt.Println("0) Sair")
 		fmt.Print("Escolha uma opção: ")
 		fmt.Scanln(&opcao)
@@ -55,8 +60,12 @@ func main() {
 			var novoNum int
 			fmt.Print("Digite o número: ")
 			fmt.Scanln(&novoNum)
-			numeros = append(numeros, novoNum)
-			fmt.Println("Número adicionado!")
+			if novoNum < 0 {
+				fmt.Println("Erro: Não é permitido adicionar números negativos.")
+			} else {
+				numeros = append(numeros, novoNum)
+				fmt.Println("Número adicionado!")
+			}
 
 		case 2:
 			fmt.Println("Números na lista:", numeros)
@@ -97,6 +106,50 @@ func main() {
 		case 6:
 			numeros = []int{}
 			fmt.Println("Lista limpa!")
+
+		case 7:
+			fmt.Print("Números pares na lista: ")
+			for _, n := range numeros {
+				if n%2 == 0 {
+					fmt.Printf("%d ", n)
+				}
+			}
+			fmt.Println()
+
+		case 8:
+			var ordem int
+			fmt.Println("1) Crescente")
+			fmt.Println("2) Decrescente")
+			fmt.Print("Escolha a ordem: ")
+			fmt.Scanln(&ordem)
+
+			if ordem == 1 {
+				sort.Ints(numeros)
+				fmt.Println("Lista ordenada de forma crescente!")
+			} else if ordem == 2 {
+				sort.Slice(numeros, func(i, j int) bool {
+					return numeros[i] > numeros[j]
+				})
+				fmt.Println("Lista ordenada de forma decrescente!")
+			} else {
+				fmt.Println("Opção inválida.")
+			}
+
+		case 9:
+			if len(numeros) == 0 {
+				fmt.Println("A lista está vazia.")
+			} else {
+				texto := "Números armazenados:\n"
+				for _, n := range numeros {
+					texto += fmt.Sprintf("%d\n", n)
+				}
+				err := os.WriteFile("numeros.txt", []byte(texto), 0644)
+				if err != nil {
+					fmt.Println("Erro ao exportar:", err)
+				} else {
+					fmt.Println("Exportado com sucesso para 'numeros.txt'!")
+				}
+			}
 
 		case 0:
 			fmt.Println("Saindo...")
